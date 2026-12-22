@@ -1,0 +1,27 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Validate skills and agents
+        run: python scripts/validate.py
+      - name: Lint install script
+        run: shellcheck scripts/install.sh
+      - name: Smoke-test install script
+        run: |
+          HOME="$(mktemp -d)" bash scripts/install.sh --target all
+          HOME="$(mktemp -d)" bash scripts/install.sh --target all --link --no-agent
